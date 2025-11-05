@@ -149,14 +149,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 02f474897fc8de74ca8f7c6d06ae6682, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  impulse: 3
-  perfectBonus: 5.5
-  perfectWindow: 0.3
+  impulse: 8
+  perfectBonus: 1.4
+  perfectWindow: 0.5
   perfectThreshold: 0.1
   readyColor: {r: 1, g: 0, b: 0, a: 1}
   perfectColor: {r: 1, g: 0.92156863, b: 0.015686275, a: 1}
   normalColor: {r: 1, g: 1, b: 1, a: 1}
   jumpButtonImage: {fileID: 0}
   activeColor: {r: 1, g: 1, b: 1, a: 1}
-  inactiveColor: {r: 1, g: 1, b: 1, a: 0.3}
-  manager: {fileID: 0}
+  inactiveColor: {r: 1, g: 1, b: 1, a: 1}

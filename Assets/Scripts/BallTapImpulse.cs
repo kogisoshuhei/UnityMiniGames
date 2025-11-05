@@ -4,8 +4,11 @@ using UnityEngine;
 
 public class BallTapImpulse : MonoBehaviour
 {
+    //[Header("Game")]
+    //[SerializeField] private global::Game01Manager manager;
+
     [Header("tap Timing")]
-    public float impulse = 8f; // 通常の跳ねる力
+    public float impulse = 5f; // 通常の跳ねる力
     public float perfectBonus = 1.2f; // パーフェクト時の倍率
     public float perfectWindow = 0.5f; // 床に触れてから有効な時間
     public float perfectThreshold = 0.1f; // パーフェクト判定幅（秒）
@@ -23,20 +26,34 @@ public class BallTapImpulse : MonoBehaviour
     private float bestHeight = 0f;
     private bool inPerfectZone = false;
 
-    public Game01Manager manager; // スコア送信用
+    private Game01Manager manager;
+
+    public void OnGameStart()
+    {
+        // カウントダウン後のスタート時リセット
+        canTap = false;
+        inPerfectZone = false;
+        lastBounceTime = Time.time;         // 直後の誤作動防止
+        if (rend) rend.material.color = normalColor;  // ★ グレー対策：開始時に通常色へ
+    }
 
     void Awake() 
     {
         rb = GetComponent<Rigidbody>();
         rend = GetComponent<Renderer>();
-        if(manager == null)
-        {
-            manager = FindFirstObjectByType<Game01Manager>();
-        }
+
+        if(manager == null) manager = FindFirstObjectByType<Game01Manager>();
     } 
 
     void Update()
     {
+        if (manager != null && !manager.IsPlaying())
+        {
+            // カウントダウン＆リザルト中は色を通常に固定
+            if (rend) rend.material.color = normalColor;
+            return;
+        }
+        
         if(jumpButtonImage != null)
         {
             jumpButtonImage.color = canTap ? activeColor : inactiveColor;
@@ -67,34 +84,38 @@ public class BallTapImpulse : MonoBehaviour
         if(transform.position.y > bestHeight)
         {
             bestHeight = transform.position.y;
-            manager.UpdateHeight(bestHeight);
+            if(manager)
+            {
+                manager.UpdateHeight(bestHeight);
+            }
         }
-
     }
 
     void LateUpdate()
     {
         if(jumpButtonImage) 
         {
-           jumpButtonImage.color = canTap ? activeColor : inactiveColor; 
+        jumpButtonImage.color = canTap ? activeColor : inactiveColor; 
         }
     }
 
     public void Jump()
     {
+        // ★追加：カウントダウン中・リザルト中は無効
+        //if (manager != null && !manager.IsPlaying()) return;
+        
+        float dt = Time.time - lastBounceTime;
+        Debug.Log($"JUMP()入り canTap={canTap}, dt={dt:0.000}");
 
-        Debug.Log($"JUMP()入り canTap={canTap}, dt={Time.time - lastBounceTime:0.000}");
-
-        if(!canTap || Time.time - lastBounceTime > perfectWindow) 
+        if(!canTap || dt > perfectWindow) 
         {
             Debug.Log("→ 受付外で return");
             return;
         }
-  
-        float elapsed = Time.time - lastBounceTime;
+
         float power = impulse;
 
-        if(elapsed < perfectThreshold)
+        if(dt < perfectThreshold)
         {
             power *= perfectBonus;
 
@@ -102,10 +123,13 @@ public class BallTapImpulse : MonoBehaviour
             rb.AddForce(Vector3.up * power, ForceMode.VelocityChange);
 
             canTap = false;
-            rend.material.color = normalColor;
-
-            Debug.Log($"JUMP発動！ power={power}, elapsed={elapsed:0.000}");
         }
+        if(rend)
+        {
+            rend.material.color = normalColor;
+        }
+
+        Debug.Log($"JUMP発動！ power={power}, elapsed={dt:0.000}");
     }
 
     void OnCollisionEnter(Collision other)
